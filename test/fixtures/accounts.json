@@ -1,0 +1,12 @@
+{
+  "accounts": [
+    { "id": "11111111-1111-4111-8111-111111111111", "network": "tiktok", "name": "@studio", "kind": "profile", "state": "connected", "groups": [], "usual_times": ["09:00"], "posts_left_today": null, "daily_limit": null, "waits_for_yes": false },
+    { "id": "22222222-2222-4222-8222-222222222222", "network": "instagram", "name": "studio", "kind": "profile", "state": "connected", "groups": [], "usual_times": ["12:00"], "posts_left_today": null, "daily_limit": null, "waits_for_yes": false },
+    { "id": "33333333-3333-4333-8333-333333333333", "network": "youtube", "name": "Studio Channel", "kind": "profile", "state": "broken", "groups": [], "usual_times": [], "posts_left_today": null, "daily_limit": null, "waits_for_yes": false }
+  ],
+  "groups": [{ "name": "All", "account_ids": ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"] }],
+  "time_zone": "Europe/Berlin",
+  "time_now": "2026-12-01T10:00:00+01:00",
+  "x_posts_left_today": 50,
+  "tiktok_posts_left_today": 5
+}

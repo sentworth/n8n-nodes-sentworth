@@ -1,0 +1,1 @@
+{ "code": "REFUSED", "status": 409, "message": "TikTok takes a video, not a picture, for this post.", "details": { "problems": [{ "level": "block", "message": "The caption is 2300 characters; TikTok allows 2200." }, { "level": "warn", "message": "The video is under 3 seconds." }] } }

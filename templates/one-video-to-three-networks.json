@@ -1,0 +1,236 @@
+{
+  "name": "One video to TikTok, Instagram Reels and YouTube Shorts",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## One video to TikTok, Instagram Reels and YouTube Shorts\n\n**Who it is for:** anyone who films once and wants the same video on three networks without opening three apps.\n\n**How it works**\n1. Drop a video into a Google Drive folder.\n2. The workflow downloads it and uploads it to Sentworth once.\n3. One Sentworth post goes to your TikTok, Instagram and YouTube accounts at each account's next usual time.\n4. The last two steps list what happened to each account, so you can see a refusal or a link at a glance.\n\n**Set up**\n1. Install the community node `n8n-nodes-sentworth` (Settings > Community nodes) and add a Sentworth API credential with a key made on Sentworth's Assistants page.\n2. Connect Google Drive and pick the folder in \"Watch Drive Folder\".\n3. In \"Post The Video\", replace the three PICK-...-ACCOUNT-ID placeholders in Accounts by choosing your own accounts from the list (open the list, then switch Accounts back to Fixed).\n4. Test with one short video. Change When to Draft to look at it in Sentworth before anything goes out.\n\nInstagram posts a video as a Reel and YouTube treats a short vertical video as a Short. Files must be png, jpg, gif, webp, mp4 or mov.",
+        "height": 620,
+        "width": 520,
+        "color": 4
+      },
+      "id": "6f0f2c7e-0a52-4d6d-9d57-1a5c7c1d0001",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "",
+          "mode": "list",
+          "cachedResultName": "Choose the folder to watch"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "id": "6f0f2c7e-0a52-4d6d-9d57-1a5c7c1d0002",
+      "name": "Watch Drive Folder",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        460,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "6f0f2c7e-0a52-4d6d-9d57-1a5c7c1d0003",
+      "name": "Download The Video",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        700,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "operation": "upload",
+        "binaryPropertyName": "data"
+      },
+      "id": "6f0f2c7e-0a52-4d6d-9d57-1a5c7c1d0004",
+      "name": "Upload To Sentworth",
+      "type": "n8n-nodes-sentworth.sentworth",
+      "typeVersion": 1,
+      "position": [
+        940,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "operation": "create",
+        "accountIds": "={{ ['PICK-TIKTOK-ACCOUNT-ID', 'PICK-INSTAGRAM-ACCOUNT-ID', 'PICK-YOUTUBE-ACCOUNT-ID'] }}",
+        "text": "={{ $('Watch Drive Folder').item.json.name.replace(/\\.[^.]+$/, '') }}",
+        "mediaIds": "={{ $json.media_id }}",
+        "when": "next_usual_time",
+        "reference": "={{ $('Watch Drive Folder').item.json.id }}",
+        "additionalFields": {
+          "youtubeTitle": "={{ $('Watch Drive Folder').item.json.name.replace(/\\.[^.]+$/, '') }}",
+          "youtubePrivacy": "public"
+        }
+      },
+      "id": "6f0f2c7e-0a52-4d6d-9d57-1a5c7c1d0005",
+      "name": "Post The Video",
+      "type": "n8n-nodes-sentworth.sentworth",
+      "typeVersion": 1,
+      "position": [
+        1180,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "post.lines",
+        "options": {}
+      },
+      "id": "6f0f2c7e-0a52-4d6d-9d57-1a5c7c1d0006",
+      "name": "One Line Per Account",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1420,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "network",
+              "value": "={{ $json.network }}",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "account",
+              "value": "={{ $json.handle }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "state",
+              "value": "={{ $json.state }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "reason",
+              "value": "={{ $json.reason }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "due_at",
+              "value": "={{ $json.due_at }}",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6f0f2c7e-0a52-4d6d-9d57-1a5c7c1d0007",
+      "name": "Report Each Outcome",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1660,
+        160
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Watch Drive Folder": {
+      "main": [
+        [
+          {
+            "node": "Download The Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download The Video": {
+      "main": [
+        [
+          {
+            "node": "Upload To Sentworth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload To Sentworth": {
+      "main": [
+        [
+          {
+            "node": "Post The Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post The Video": {
+      "main": [
+        [
+          {
+            "node": "One Line Per Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Line Per Account": {
+      "main": [
+        [
+          {
+            "node": "Report Each Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

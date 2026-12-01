@@ -1,0 +1,14 @@
+{
+	"node": "n8n-nodes-sentworth.sentworth",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content"],
+	"resources": {
+		"credentialDocumentation": [
+			{ "url": "https://github.com/sentworth/n8n-nodes-sentworth#credentials" }
+		],
+		"primaryDocumentation": [
+			{ "url": "https://github.com/sentworth/n8n-nodes-sentworth#readme" }
+		]
+	}
+}

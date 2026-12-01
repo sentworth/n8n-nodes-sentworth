@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "post_id": "44444444-4444-4444-8444-444444444444",
+      "text": "Hello",
+      "made_by": {
+        "kind": "program",
+        "name": "n8n"
+      },
+      "accounts": [
+        {
+          "account_id": "11111111-1111-4111-8111-111111111111",
+          "network": "instagram",
+          "handle": "studio",
+          "link": "https://instagram.com/p/x",
+          "arrived_at": "2026-12-01T09:05:00.000Z",
+          "numbers": {
+            "views": 10,
+            "likes": 2,
+            "comments": 0,
+            "read_at": "2026-12-01T10:05:00.000Z"
+          },
+          "numbers_note": null
+        }
+      ]
+    }
+  ],
+  "refreshing": false
+}

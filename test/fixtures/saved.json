@@ -1,0 +1,53 @@
+{
+  "post": {
+    "id": "44444444-4444-4444-8444-444444444444",
+    "state": "active",
+    "word": "scheduled",
+    "made_by": {
+      "kind": "program",
+      "name": "n8n"
+    },
+    "made_with_ai": false,
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "time": "2026-12-02T08:00:00.000Z",
+    "time_zone": "Europe/Berlin",
+    "parts": [
+      {
+        "text": "Hello",
+        "media": []
+      }
+    ],
+    "accounts": [
+      "11111111-1111-4111-8111-111111111111",
+      "22222222-2222-4222-8222-222222222222"
+    ],
+    "lines": [
+      {
+        "account_id": "11111111-1111-4111-8111-111111111111",
+        "network": "tiktok",
+        "handle": "@studio",
+        "part": 1,
+        "state": "scheduled",
+        "words": "Hello",
+        "reason": null,
+        "link": null,
+        "due_at": "2026-12-02T08:00:00.000Z",
+        "ended_at": null,
+        "try_number": 0,
+        "numbers": null,
+        "numbers_note": null
+      }
+    ],
+    "link": null,
+    "do_not_hand_over_again": false,
+    "note": null,
+    "can_change": true
+  },
+  "post_ids": [
+    "44444444-4444-4444-8444-444444444444"
+  ],
+  "already_made": false,
+  "waiting_for_yes": false,
+  "saved_as_draft": false,
+  "note": null
+}

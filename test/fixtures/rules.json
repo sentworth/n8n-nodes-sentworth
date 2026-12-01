@@ -1,0 +1,15 @@
+{
+  "networks": [
+    {
+      "network": "tiktok",
+      "name": "TikTok",
+      "replies": "none",
+      "part_gap_ms": null,
+      "daily_posts": null,
+      "account_gap_ms": null,
+      "rules": {
+        "caption": 2200
+      }
+    }
+  ]
+}
