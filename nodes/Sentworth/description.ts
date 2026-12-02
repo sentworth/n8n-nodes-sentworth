@@ -52,6 +52,15 @@ const extras: INodeProperties[] = [
 		description: 'Comma-separated network names, to post to every connected account of them',
 	},
 	{
+		displayName: 'Picture Descriptions',
+		name: 'mediaDescriptions',
+		type: 'string',
+		typeOptions: { multipleValues: true, multipleValueButtonText: 'Add Description' },
+		default: [],
+		description:
+			'A description (alt text) for each picture, in the order of Media IDs, up to 1,000 characters each. Leave one empty for a file with none. Goes to X, LinkedIn, Bluesky, Instagram, Facebook Pages and Threads.',
+	},
+	{
 		displayName: 'Made With AI',
 		name: 'madeWithAi',
 		type: 'boolean',

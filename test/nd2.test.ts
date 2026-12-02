@@ -79,6 +79,27 @@ describe('Post', () => {
 		expect(out[0].json.post).toMatchObject({ id: POST_ID });
 	});
 
+	it('ND-2: Create sends each picture with its description, by its place in Media IDs', async () => {
+		const { calls } = await create({
+			mediaIds: 'm1, m2, https://example.com/a.jpg, m4',
+			additionalFields: { mediaDescriptions: ['A red door', '', ' A green hill '] },
+		});
+		expect(calls[0].body).toMatchObject({
+			media: [
+				{ media_id: 'm1', alt_text: 'A red door' },
+				'm2',
+				{ url: 'https://example.com/a.jpg', alt_text: 'A green hill' },
+				'm4',
+			],
+		});
+	});
+
+	it('ND-2: more descriptions than files is refused before any call', async () => {
+		await expect(
+			create({ mediaIds: 'm1', additionalFields: { mediaDescriptions: ['One', 'Two'] } }),
+		).rejects.toThrow('more Picture Descriptions than Media IDs');
+	});
+
 	it('ND-2: Create sends a time, media ids, a reference and a time zone', async () => {
 		const { calls } = await create({
 			when: 'time',
