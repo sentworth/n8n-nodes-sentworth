@@ -18,7 +18,17 @@ const json = (ctx: Context, name: string, value: unknown, itemIndex: number): un
 	}
 };
 
-const mediaRef = (one: string) => (/^https:\/\//i.test(one) ? { url: one } : one);
+// A file by its id or a public https address, with its description when one was given for that place in the list.
+const mediaRef = (one: string, alt: string | undefined) => {
+	const described = alt ? { alt_text: alt } : {};
+	if (/^https:\/\//i.test(one)) return { url: one, ...described };
+	return alt ? { media_id: one, ...described } : one;
+};
+
+const descriptions = (value: unknown): string[] =>
+	(Array.isArray(value) ? value : typeof value === 'string' && value !== '' ? [value] : []).map((one) =>
+		String(one).trim(),
+	);
 
 type Choice = IDataObject & { account_id?: string; youtube?: IDataObject };
 
@@ -59,7 +69,10 @@ export async function buildHandIn(
 	if (parts !== undefined) body.parts = parts as IDataObject[];
 	else {
 		if (typeof fields.text === 'string' && fields.text !== '') body.text = fields.text;
-		const media = list(fields.mediaIds).map(mediaRef);
+		const alts = descriptions(fields.mediaDescriptions);
+		const ids = list(fields.mediaIds);
+		if (alts.length > ids.length) throw bad('There are more Picture Descriptions than Media IDs.');
+		const media = ids.map((one, i) => mediaRef(one, alts[i]));
 		if (media.length) body.media = media;
 	}
 
