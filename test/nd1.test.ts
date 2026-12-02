@@ -13,9 +13,9 @@ const sources = import.meta.glob('../nodes/Sentworth/*.ts', { eager: true, query
 
 
 describe('package', () => {
-	it('ND-1: is n8n-nodes-sentworth 0.1.0, MIT, from the sentworth repository', () => {
+	it('ND-1: is n8n-nodes-sentworth 0.2.0, MIT, from the sentworth repository', () => {
 		expect(pkg.name).toBe('n8n-nodes-sentworth');
-		expect(pkg.version).toBe('0.1.0');
+		expect(pkg.version).toBe('0.2.0');
 		expect(pkg.license).toBe('MIT');
 		expect(pkg.repository.url).toContain('github.com/sentworth/n8n-nodes-sentworth');
 		expect(pkg.keywords).toContain('n8n-community-node-package');
