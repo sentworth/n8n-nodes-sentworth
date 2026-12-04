@@ -1,6 +1,6 @@
 # n8n-nodes-sentworth
 
-An [n8n](https://n8n.io) community node for [Sentworth](https://sentworth.com), the scheduler that posts to TikTok, Instagram, YouTube, X, Facebook, Threads, LinkedIn and Bluesky. Pick accounts from a list, upload a video, hand in a post, and read how it went, all from a workflow. It also works as a tool for n8n's AI Agent.
+An [n8n](https://n8n.io) community node for [Sentworth](https://sentworth.com/?utm_source=n8n-node&utm_medium=package&utm_content=readme), the scheduler that posts to TikTok, Instagram, YouTube, X, Facebook, Threads, LinkedIn and Bluesky. Pick accounts from a list, upload a video, hand in a post, and read how it went, all from a workflow. It also works as a tool for n8n's AI Agent.
 
 The node calls Sentworth's public REST API (`/v1`). Documentation for programs: https://sentworth.com/programs
 
