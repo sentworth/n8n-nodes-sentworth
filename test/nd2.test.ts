@@ -184,6 +184,17 @@ describe('Post', () => {
 		});
 	});
 
+	it('ND-2: Create with no plan yet says not posted, with the trial link and the kept post', async () => {
+		const kept = '0b9c8a7e-1f2d-4c3b-9a8e-7d6c5b4a3f21';
+		await expect(
+			create({}, { [`POST ${BASE}/v1/posts`]: { statusCode: 409, body: fixture('not-posted') } }),
+		).rejects.toMatchObject({
+			message: `Not posted: this person has no plan yet. Show them this link to start the 7-day free trial; their post is kept and goes out when they press Post it now. https://sentworth.com/start/plan?post=${kept}`,
+			description: `Kept as post ${kept}: don’t hand it over again.`,
+			httpCode: '409',
+		});
+	});
+
 	it('ND-2: Get reads one post by id', async () => {
 		const { out } = await run({
 			params: { resource: 'post', operation: 'get', postId: POST_ID },

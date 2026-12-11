@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Create with no plan yet: Sentworth may answer "Not posted" with the trial link while it keeps the post; the error now names the kept post, so a workflow doesn't hand it in again.
+
 ## 0.2.0
 
 - Picture Descriptions on Create and Update: a description (alt text) for each picture, in the order of Media IDs. Sentworth sends it to X, LinkedIn, Bluesky, Instagram, Facebook Pages and Threads.
