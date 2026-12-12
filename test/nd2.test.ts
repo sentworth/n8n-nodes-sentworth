@@ -285,6 +285,9 @@ describe('Result and Network Rule', () => {
 		});
 		expect(calls[0].qs).toEqual({ network: ['instagram'], account_id: [A], limit: 5 });
 		expect(out[0].json).toMatchObject({ post_id: POST_ID, refreshing: false });
+		expect(out[0].json).toMatchObject({
+			accounts: [{ numbers: { views: 10, saves: null, clicks: null } }],
+		});
 	});
 
 	it('ND-2: Network Rules Get reads one network and returns its rules', async () => {

@@ -18,6 +18,8 @@
             "views": 10,
             "likes": 2,
             "comments": 0,
+            "saves": null,
+            "clicks": null,
             "read_at": "2026-12-01T10:05:00.000Z"
           },
           "numbers_note": null
