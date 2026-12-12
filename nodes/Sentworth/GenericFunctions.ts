@@ -42,6 +42,9 @@ export function apiError(ctx: Context, response: FullResponse): NodeApiError {
 				? String(asObject(body.data).message)
 				: '';
 	const lines = problemLines(body);
+	// "Not posted" with the post kept (the person has no plan yet): it is saved, so it must not be handed in again.
+	const kept = asObject(body.details).post_id;
+	if (typeof kept === 'string') lines.push(`Kept as post ${kept}: don’t hand it over again.`);
 	let message = said || `Sentworth answered ${String(status)} and did not say why.`;
 	if (!said && (status === 401 || status === 403))
 		message =
