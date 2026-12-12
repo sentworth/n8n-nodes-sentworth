@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- Results Get Many: each account's numbers carry saves and link clicks (null where a network doesn't count them), as Sentworth's API now returns them.
+
 ## 0.2.1
 
 - Create with no plan yet: Sentworth may answer "Not posted" with the trial link while it keeps the post; the error now names the kept post, so a workflow doesn't hand it in again.

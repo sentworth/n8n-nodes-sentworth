@@ -433,7 +433,7 @@ export const properties: INodeProperties[] = [
 				name: 'Get Many',
 				value: 'getAll',
 				action: 'Get many results',
-				description: 'Views, likes and comments of posts that arrived in the last 30 days',
+				description: 'Views, likes and comments (and saves and link clicks, where a network counts them) of posts that arrived in the last 30 days',
 			},
 		],
 		default: 'getAll',
