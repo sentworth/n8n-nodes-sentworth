@@ -13,6 +13,7 @@ import { asObject, keptLine, sentworthRequest } from './GenericFunctions';
 import { buildHandIn } from './handIn';
 import { properties } from './description';
 import { uploadFile } from './upload';
+import { BASE_URL } from './version';
 
 const names = (value: unknown) =>
 	String(value ?? '')
@@ -156,16 +157,13 @@ export class Sentworth implements INodeType {
 	}
 }
 
-// Sentworth answers 200 when it keeps a post it can't send yet (no account on a network, or no plan). Asked to go out,
-// that is an error here, or the run would look finished with nothing posted.
+// Sentworth answers 200 for a post it could only save, so by its state: a repeated Reference drops saved_as_draft.
 const goesOut = (ctx: IExecuteFunctions, body: IDataObject, answer: IDataObject, itemIndex: number) => {
 	const asked = body.now || body.time || body.next_usual_time;
-	if (!asked || answer.saved_as_draft !== true) return answer;
 	const post = asObject(answer.post);
-	throw new NodeOperationError(ctx.getNode(), String(answer.note ?? post.note), {
-		itemIndex,
-		description: keptLine(String(post.id)),
-	});
+	if (!asked || post.state !== 'draft') return answer;
+	const said = answer.note ?? post.note ?? `Saved, not sent. The draft: ${BASE_URL}/posts/${String(post.id)}`;
+	throw new NodeOperationError(ctx.getNode(), String(said), { itemIndex, description: keptLine(String(post.id)) });
 };
 
 const unknown = (ctx: IExecuteFunctions, resource: string, operation: string, itemIndex: number) =>

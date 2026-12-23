@@ -310,7 +310,7 @@ export const properties: INodeProperties[] = [
 		type: 'string',
 		displayOptions: on('post', ['create']),
 		default: '',
-		placeholder: '={{ $execution.ID }}-{{ $itemIndex }}',
+		placeholder: 'e.g. launch-video-1',
 		description:
 			'A key you choose so a retry makes one post, not two: the same reference and request give the first answer back',
 	},

@@ -2,7 +2,8 @@
 
 ## 0.3.1
 
-- Create and Update: when Sentworth can only save a post that was meant to go out (no account connected on a network it names, or no running plan), the step now stops with "Saved, not sent", the reason and the link to post it, instead of looking finished. A post handed in as a Draft is unchanged.
+- Create and Update: when Sentworth can only save a post that was meant to go out (no account connected on a network it names, or the plan has ended), the step now stops and says so, with the reason and a link, instead of looking finished. A post handed in as a Draft is unchanged.
+- Reference: the field's example named a value n8n doesn't have. The README's example is now one key per run and item: `{{ $execution.id }}-{{ $itemIndex }}`.
 
 ## 0.3.0
 

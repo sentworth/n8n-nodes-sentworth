@@ -34,10 +34,10 @@ n8n tests the key by listing your accounts (`GET /v1/accounts`). A key never lea
 - **Accounts**: choose from the list the node loads from your Sentworth, or give ids with an expression. A new network you connect shows up with no node update.
 - **Text** and **Media IDs** (the `media_id` from File Upload, comma separated; a public https address works too).
 - **When**: Draft (the default, nothing goes out), At a Time, Next Usual Time or Now. Exactly one applies. A time with no offset is read in your Sentworth time zone, or in Time Zone under Additional Fields.
-- **Reference**: a key you choose, for example `{{ $execution.id }}`. The same reference with the same request makes one post, so a retry never doubles it.
+- **Reference**: a key you choose, for example `{{ $execution.id }}-{{ $itemIndex }}`. The same reference with the same request makes one post, so a retry never doubles it.
 - **Additional Fields**: Group, Networks, Picture Descriptions (alt text, one for each picture in the order of Media IDs, up to 1,000 characters; leave one empty for a file with none), Made With AI, Leave Signatures Off, YouTube Title / Privacy / Made For Kids (applied to each YouTube account in the post), and JSON fields that mirror the API for the rest: `Choices Per Account` (TikTok's privacy, comments, duet, stitch, disclose, branded content, inbox; Instagram and Facebook `kind`; YouTube cover), `Thread Parts`, `Own Texts` and `Repeat Rule`.
 
-If a post meant to go out can only be saved (no account is connected on a network it names, or no plan is running), the step stops with **Saved, not sent**, the reason and a link. The post is kept: send it from that link instead of running the step again. With **Retry On Fail** on, fill in **Reference**, or each try saves another copy.
+If a post meant to go out can only be saved (no account is connected on a network it names, or the plan has ended), the step stops and says it was not sent, why, and gives a link. The post is kept: follow the link instead of running the step again. With **Retry On Fail** on, fill in **Reference**, or each try may save another copy.
 
 A post that is "Sent, not confirmed" carries `do_not_hand_over_again: true`: it may already be live, so do not create it again.
 

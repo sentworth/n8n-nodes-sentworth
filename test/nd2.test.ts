@@ -212,11 +212,23 @@ describe('Post', () => {
 			).rejects.toMatchObject(NOT_SENT);
 	});
 
-	it('ND-2: Create says so too when an ended plan keeps the post as an ordinary draft', async () => {
+	it('ND-2: Create says so too when an ended plan keeps the post as an ordinary draft, and again on a retry', async () => {
+		const { post, ...rest } = fixture('saved') as Record<string, object>;
+		const draft = { ...rest, post: { ...post, state: 'draft', note: null } };
 		const note = `Kept as a draft, not sent: the person’s plan has ended. They start it at ${BASE}/start/plan.`;
-		await expect(
-			create({ when: 'now' }, { [`POST ${BASE}/v1/posts`]: ok({ ...fixture('saved'), saved_as_draft: true, note }) }),
-		).rejects.toMatchObject({ message: note, description: NOT_SENT.description });
+		const routes = {
+			[`POST ${BASE}/v1/posts`]: [ok({ ...draft, saved_as_draft: true, note }), ok({ ...draft, already_made: true })],
+		};
+		const { ctx } = makeContext({
+			params: { resource: 'post', operation: 'create', text: 'Hello', when: 'now', reference: 'run-1' },
+			routes,
+		});
+		const node = new Sentworth();
+		await expect(node.execute.call(ctx as never)).rejects.toMatchObject({ message: note });
+		await expect(node.execute.call(ctx as never)).rejects.toMatchObject({
+			message: `Saved, not sent. The draft: ${BASE}/posts/${POST_ID}`,
+			description: NOT_SENT.description,
+		});
 	});
 
 	it('ND-2: a draft asked for as a draft is no error, whatever is still missing', async () => {
