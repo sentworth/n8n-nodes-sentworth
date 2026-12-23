@@ -1,0 +1,49 @@
+{
+  "post": {
+    "id": "44444444-4444-4444-8444-444444444444",
+    "state": "draft",
+    "word": "draft",
+    "made_by": {
+      "kind": "program",
+      "name": "n8n"
+    },
+    "made_with_ai": false,
+    "created_at": "2026-12-01T09:00:00.000Z",
+    "time": null,
+    "time_zone": "Europe/Berlin",
+    "parts": [
+      {
+        "text": "Hello",
+        "media": []
+      }
+    ],
+    "accounts": [],
+    "lines": [],
+    "link": null,
+    "do_not_hand_over_again": false,
+    "note": "Saved, not sent: no Threads account is connected yet, so nothing went out. Show the person this link: they connect one and press Post it now. https://sentworth.com/start/connect?post=44444444-4444-4444-8444-444444444444",
+    "can_change": true,
+    "warnings": [],
+    "saved_not_sent": true,
+    "wanted_networks": [
+      "threads"
+    ],
+    "next_step": {
+      "says": "Saved, not sent: no Threads account is connected yet, so nothing went out. Show the person this link: they connect one and press Post it now.",
+      "link": "https://sentworth.com/start/connect?post=44444444-4444-4444-8444-444444444444"
+    }
+  },
+  "post_ids": [
+    "44444444-4444-4444-8444-444444444444"
+  ],
+  "already_made": false,
+  "waiting_for_yes": false,
+  "saved_as_draft": true,
+  "note": null,
+  "warnings": [],
+  "saved_not_sent": true,
+  "next_step": {
+    "says": "Saved, not sent: no Threads account is connected yet, so nothing went out. Show the person this link: they connect one and press Post it now.",
+    "link": "https://sentworth.com/start/connect?post=44444444-4444-4444-8444-444444444444"
+  }
+}

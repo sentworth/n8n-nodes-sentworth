@@ -9,7 +9,7 @@ import type {
 } from 'n8n-workflow';
 import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
-import { sentworthRequest } from './GenericFunctions';
+import { asObject, keptLine, sentworthRequest } from './GenericFunctions';
 import { buildHandIn } from './handIn';
 import { properties } from './description';
 import { uploadFile } from './upload';
@@ -102,14 +102,14 @@ export class Sentworth implements INodeType {
 						const reference = (this.getNodeParameter('reference', i, '') as string).trim();
 						const body = await buildHandIn(this, fields, i);
 						if (reference) body.reference = reference;
-						push([await sentworthRequest(this, 'POST', '/v1/posts', { body })]);
+						push([goesOut(this, body, await sentworthRequest(this, 'POST', '/v1/posts', { body }), i)]);
 					} else if (operation === 'update') {
 						const id = encodeURIComponent((this.getNodeParameter('postId', i) as string).trim());
 						const fields = this.getNodeParameter('updateFields', i, {}) as IDataObject;
 						const body = await buildHandIn(this, fields, i);
 						if (!Object.keys(body).length)
 							throw new NodeOperationError(this.getNode(), 'Add at least one field to change.', { itemIndex: i });
-						push([await sentworthRequest(this, 'PATCH', `/v1/posts/${id}`, { body })]);
+						push([goesOut(this, body, await sentworthRequest(this, 'PATCH', `/v1/posts/${id}`, { body }), i)]);
 					} else if (operation === 'get') {
 						const id = encodeURIComponent((this.getNodeParameter('postId', i) as string).trim());
 						push([await sentworthRequest(this, 'GET', `/v1/posts/${id}`)]);
@@ -155,6 +155,18 @@ export class Sentworth implements INodeType {
 		return [out];
 	}
 }
+
+// Sentworth answers 200 when it keeps a post it can't send yet (no account on a network, or no plan). Asked to go out,
+// that is an error here, or the run would look finished with nothing posted.
+const goesOut = (ctx: IExecuteFunctions, body: IDataObject, answer: IDataObject, itemIndex: number) => {
+	const asked = body.now || body.time || body.next_usual_time;
+	if (!asked || answer.saved_as_draft !== true) return answer;
+	const post = asObject(answer.post);
+	throw new NodeOperationError(ctx.getNode(), String(answer.note ?? post.note), {
+		itemIndex,
+		description: keptLine(String(post.id)),
+	});
+};
 
 const unknown = (ctx: IExecuteFunctions, resource: string, operation: string, itemIndex: number) =>
 	new NodeOperationError(ctx.getNode(), `Unknown operation: ${resource} ${operation}`, { itemIndex });

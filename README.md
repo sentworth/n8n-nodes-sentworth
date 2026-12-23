@@ -37,6 +37,8 @@ n8n tests the key by listing your accounts (`GET /v1/accounts`). A key never lea
 - **Reference**: a key you choose, for example `{{ $execution.id }}`. The same reference with the same request makes one post, so a retry never doubles it.
 - **Additional Fields**: Group, Networks, Picture Descriptions (alt text, one for each picture in the order of Media IDs, up to 1,000 characters; leave one empty for a file with none), Made With AI, Leave Signatures Off, YouTube Title / Privacy / Made For Kids (applied to each YouTube account in the post), and JSON fields that mirror the API for the rest: `Choices Per Account` (TikTok's privacy, comments, duet, stitch, disclose, branded content, inbox; Instagram and Facebook `kind`; YouTube cover), `Thread Parts`, `Own Texts` and `Repeat Rule`.
 
+If a post meant to go out can only be saved (no account is connected on a network it names, or no plan is running), the step stops with **Saved, not sent**, the reason and a link. The post is kept: send it from that link instead of running the step again. With **Retry On Fail** on, fill in **Reference**, or each try saves another copy.
+
 A post that is "Sent, not confirmed" carries `do_not_hand_over_again: true`: it may already be live, so do not create it again.
 
 ### Errors and limits

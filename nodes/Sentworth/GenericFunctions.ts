@@ -20,8 +20,10 @@ type FullResponse = { statusCode: number; headers: IDataObject; body: unknown };
 
 type Problem = { level?: unknown; message?: unknown };
 
-const asObject = (value: unknown): IDataObject =>
+export const asObject = (value: unknown): IDataObject =>
 	value && typeof value === 'object' && !Array.isArray(value) ? (value as IDataObject) : {};
+
+export const keptLine = (postId: string) => `Kept as post ${postId}: don’t hand it over again.`;
 
 // Every reason a network refused a post, one line each, as Sentworth words them.
 function problemLines(body: IDataObject): string[] {
@@ -44,7 +46,7 @@ export function apiError(ctx: Context, response: FullResponse): NodeApiError {
 	const lines = problemLines(body);
 	// "Not posted" with the post kept (the person has no plan yet): it is saved, so it must not be handed in again.
 	const kept = asObject(body.details).post_id;
-	if (typeof kept === 'string') lines.push(`Kept as post ${kept}: don’t hand it over again.`);
+	if (typeof kept === 'string') lines.push(keptLine(kept));
 	let message = said || `Sentworth answered ${String(status)} and did not say why.`;
 	if (!said && (status === 401 || status === 403))
 		message =

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Create and Update: when Sentworth can only save a post that was meant to go out (no account connected on a network it names, or no running plan), the step now stops with "Saved, not sent", the reason and the link to post it, instead of looking finished. A post handed in as a Draft is unchanged.
+
 ## 0.3.0
 
 - Results Get Many: each account's numbers carry saves and link clicks (null where a network doesn't count them), as Sentworth's API now returns them.

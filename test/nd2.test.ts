@@ -195,6 +195,57 @@ describe('Post', () => {
 		});
 	});
 
+	const NOT_SENT = {
+		message: `Saved, not sent: no Threads account is connected yet, so nothing went out. Show the person this link: they connect one and press Post it now. ${BASE}/start/connect?post=${POST_ID}`,
+		description: `Kept as post ${POST_ID}: don’t hand it over again.`,
+	};
+	const update = (updateFields: Record<string, unknown>, answer: unknown) =>
+		run({
+			params: { resource: 'post', operation: 'update', postId: POST_ID, updateFields },
+			routes: { [`PATCH ${BASE}/v1/posts/${POST_ID}`]: ok(answer) },
+		});
+
+	it('ND-2: Create stops with the link when a post meant to go out is only saved', async () => {
+		for (const when of [{ when: 'now' }, { when: 'time', time: '2026-12-02T08:00:00Z' }, { when: 'next_usual_time' }])
+			await expect(
+				create(when, { [`POST ${BASE}/v1/posts`]: ok(fixture('saved-not-sent')) }),
+			).rejects.toMatchObject(NOT_SENT);
+	});
+
+	it('ND-2: Create says so too when an ended plan keeps the post as an ordinary draft', async () => {
+		const note = `Kept as a draft, not sent: the person’s plan has ended. They start it at ${BASE}/start/plan.`;
+		await expect(
+			create({ when: 'now' }, { [`POST ${BASE}/v1/posts`]: ok({ ...fixture('saved'), saved_as_draft: true, note }) }),
+		).rejects.toMatchObject({ message: note, description: NOT_SENT.description });
+	});
+
+	it('ND-2: a draft asked for as a draft is no error, whatever is still missing', async () => {
+		const { out } = await create(
+			{},
+			{ [`POST ${BASE}/v1/posts`]: ok({ ...fixture('saved-not-sent'), saved_as_draft: false }) },
+		);
+		expect(out[0].json).toMatchObject({ saved_not_sent: true, next_step: { link: expect.any(String) } });
+	});
+
+	it('ND-2: Update stops the same way when asked to send, and not when only the words change', async () => {
+		await expect(update({ when: 'now' }, fixture('saved-not-sent'))).rejects.toMatchObject(NOT_SENT);
+		for (const fields of [{ text: 'New words' }, { text: 'New words', when: 'draft' }]) {
+			const { out } = await update(fields, fixture('saved-not-sent'));
+			expect(out[0].json).toMatchObject({ saved_not_sent: true });
+		}
+	});
+
+	it('ND-2: with continueOnFail a post only saved is an error item, and the next one goes out', async () => {
+		const { out } = await run({
+			items: 2,
+			continueOnFail: true,
+			params: { resource: 'post', operation: 'create', text: 'Hello', when: 'now' },
+			routes: { [`POST ${BASE}/v1/posts`]: [ok(fixture('saved-not-sent')), ok(fixture('saved'))] },
+		});
+		expect(out[0].json).toEqual({ error: NOT_SENT.message });
+		expect(out[1].json.post).toMatchObject({ id: POST_ID, word: 'scheduled' });
+	});
+
 	it('ND-2: Get reads one post by id', async () => {
 		const { out } = await run({
 			params: { resource: 'post', operation: 'get', postId: POST_ID },
