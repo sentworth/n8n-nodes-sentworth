@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+- The package names support@sentworth.com as its author, an address that is read. The node itself is unchanged.
+
 ## 0.3.1
 
 - The readme names all ten networks, Telegram and Discord included. The node itself is unchanged.
