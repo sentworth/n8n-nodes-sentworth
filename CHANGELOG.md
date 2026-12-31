@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- The readme names all ten networks, Telegram and Discord included. The node itself is unchanged.
+
 ## 0.3.0
 
 - Results Get Many: each account's numbers carry saves and link clicks (null where a network doesn't count them), as Sentworth's API now returns them.
