@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Pinterest, the eleventh network. Create and Update have Pinterest Board (a list read from your account, or an ID), Pinterest Title and Pinterest Link, all optional. With no board, the pin goes to the account's default board on Sentworth.
+- Choices Per Account takes `pinterest` with board, title and link, for a different board on each account.
+- Picture Descriptions go to Pinterest too, up to 500 characters there.
+
 ## 0.3.2
 
 - The package names support@sentworth.com as its author, an address that is read. The node itself is unchanged.

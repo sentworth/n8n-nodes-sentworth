@@ -58,7 +58,7 @@ const extras: INodeProperties[] = [
 		typeOptions: { multipleValues: true, multipleValueButtonText: 'Add Description' },
 		default: [],
 		description:
-			'A description (alt text) for each picture, in the order of Media IDs, up to 1,000 characters each. Leave one empty for a file with none. Goes to X, LinkedIn, Bluesky, Instagram, Facebook Pages and Threads.',
+			'A description (alt text) for each picture, in the order of Media IDs, up to 1,000 characters each. Leave one empty for a file with none. Goes to X, LinkedIn, Bluesky, Instagram, Facebook Pages, Threads and Pinterest (up to 500 there).',
 	},
 	{
 		displayName: 'Made With AI',
@@ -101,6 +101,34 @@ const extras: INodeProperties[] = [
 		description: 'Whether the video on every YouTube account in the post is made for kids',
 	},
 	{
+		displayName: 'Pinterest Board Name or ID',
+		name: 'pinterestBoard',
+		type: 'options',
+		typeOptions: {
+			loadOptionsMethod: 'getPinterestBoards',
+			loadOptionsDependsOn: ['accountIds', 'updateFields.accountIds'],
+		},
+		default: '',
+		description:
+			'The board the pin goes on. Left out, it is the account’s default board on Sentworth. For several Pinterest accounts, name each one’s board in Choices Per Account. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+	},
+	{
+		displayName: 'Pinterest Title',
+		name: 'pinterestTitle',
+		type: 'string',
+		default: '',
+		description:
+			'The title of the pin on every Pinterest account in the post, up to 100 characters. Left out, the pin has no title. If the board and link are left out too, the title is the first line of the text.',
+	},
+	{
+		displayName: 'Pinterest Link',
+		name: 'pinterestLink',
+		type: 'string',
+		default: '',
+		placeholder: 'https://example.com/page',
+		description: 'The page the pin opens, on every Pinterest account in the post. Left out, the pin has no link.',
+	},
+	{
 		displayName: 'Choices Per Account (JSON)',
 		name: 'choicesJson',
 		type: 'json',
@@ -108,7 +136,7 @@ const extras: INodeProperties[] = [
 		placeholder:
 			'[{"account_id":"…","tiktok":{"privacy":"PUBLIC_TO_EVERYONE","comments":true},"instagram":{"kind":"story"}}]',
 		description:
-			'A list of one object per account with its own choices: tiktok (privacy, comments, duet, stitch, disclose, yourBrand, brandedContent, inbox), youtube (title, made_for_kids, privacy, cover_media_id), instagram or facebook (kind). What is left out takes Sentworth’s default.',
+			'A list of one object per account with its own choices: tiktok (privacy, comments, duet, stitch, disclose, yourBrand, brandedContent, inbox), youtube (title, made_for_kids, privacy, cover_media_id), instagram or facebook (kind), pinterest (board, title, link). What is left out takes Sentworth’s default.',
 	},
 	{
 		displayName: 'Thread Parts (JSON)',

@@ -1,6 +1,6 @@
 # n8n-nodes-sentworth
 
-An [n8n](https://n8n.io) community node for [Sentworth](https://sentworth.com/?utm_source=n8n-node&utm_medium=package&utm_content=readme), the scheduler that posts to TikTok, Instagram, YouTube, X, Facebook, Threads, LinkedIn, Bluesky, Telegram and Discord. Pick accounts from a list, upload a video, hand in a post, and read how it went, all from a workflow. It also works as a tool for n8n's AI Agent.
+An [n8n](https://n8n.io) community node for [Sentworth](https://sentworth.com/?utm_source=n8n-node&utm_medium=package&utm_content=readme), the scheduler that posts to TikTok, Instagram, YouTube, X, Facebook, Threads, LinkedIn, Bluesky, Pinterest, Telegram and Discord. Pick accounts from a list, upload a video, hand in a post, and read how it went, all from a workflow. It also works as a tool for n8n's AI Agent.
 
 The node calls Sentworth's public REST API (`/v1`). Documentation for programs: https://sentworth.com/programs
 
@@ -26,7 +26,7 @@ n8n tests the key by listing your accounts (`GET /v1/accounts`). A key never lea
 | Post | Get Many | Posts newest first. Filters: tab, state, network, made by, words, dates. Return All follows the pages. |
 | Post | Update | Changes a post that has not gone out. When = Now sends it at once. |
 | Post | Cancel | Cancels a post that has not gone out. |
-| Result | Get Many | Views, likes and comments of posts that arrived in the last 30 days, filtered by network and account. |
+| Result | Get Many | Views, likes and comments (and saves and link clicks, where a network counts them) of posts that arrived in the last 30 days, filtered by network and account. |
 | Network Rule | Get | The limits and rules of one network (lengths, files, replies, gaps, daily posts). |
 
 ### Create a post
@@ -35,7 +35,9 @@ n8n tests the key by listing your accounts (`GET /v1/accounts`). A key never lea
 - **Text** and **Media IDs** (the `media_id` from File Upload, comma separated; a public https address works too).
 - **When**: Draft (the default, nothing goes out), At a Time, Next Usual Time or Now. Exactly one applies. A time with no offset is read in your Sentworth time zone, or in Time Zone under Additional Fields.
 - **Reference**: a key you choose, for example `{{ $execution.id }}`. The same reference with the same request makes one post, so a retry never doubles it.
-- **Additional Fields**: Group, Networks, Picture Descriptions (alt text, one for each picture in the order of Media IDs, up to 1,000 characters; leave one empty for a file with none), Made With AI, Leave Signatures Off, YouTube Title / Privacy / Made For Kids (applied to each YouTube account in the post), and JSON fields that mirror the API for the rest: `Choices Per Account` (TikTok's privacy, comments, duet, stitch, disclose, branded content, inbox; Instagram and Facebook `kind`; YouTube cover), `Thread Parts`, `Own Texts` and `Repeat Rule`.
+- **Additional Fields**: Group, Networks, Picture Descriptions (alt text, one for each picture in the order of Media IDs, up to 1,000 characters, or 500 on Pinterest; leave one empty for a file with none), Made With AI, Leave Signatures Off, YouTube Title / Privacy / Made For Kids (applied to each YouTube account in the post), Pinterest Board / Title / Link (see below), and JSON fields that mirror the API for the rest: `Choices Per Account` (TikTok's privacy, comments, duet, stitch, disclose, branded content, inbox; Instagram and Facebook `kind`; YouTube cover; Pinterest board, title and link), `Thread Parts`, `Own Texts` and `Repeat Rule`.
+
+**Pinterest**: a pin needs a picture or a video. Pick the board from the list, or give its ID with an expression. With no board, the pin goes to the default board you picked for the account on Sentworth's Accounts page. A board belongs to one account, so for several Pinterest accounts name each board in `Choices Per Account`: `[{"account_id":"…","pinterest":{"board":"…"}}]`.
 
 A post that is "Sent, not confirmed" carries `do_not_hand_over_again: true`: it may already be live, so do not create it again.
 

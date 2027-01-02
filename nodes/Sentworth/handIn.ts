@@ -30,28 +30,39 @@ const descriptions = (value: unknown): string[] =>
 		String(one).trim(),
 	);
 
-type Choice = IDataObject & { account_id?: string; youtube?: IDataObject };
+type Choice = IDataObject & { account_id?: string; youtube?: IDataObject; pinterest?: IDataObject };
 
-// The "YouTube ..." fields apply to each YouTube account in the post, so the account list says which those are.
-async function youtubeChoices(
+const NETWORK_FIELDS = [
+	['youtube', 'YouTube'],
+	['pinterest', 'Pinterest'],
+] as const;
+
+// The "YouTube ..." and "Pinterest ..." fields apply to each account of that network in the post, so the account list
+// says which those are.
+async function networkChoices(
 	ctx: Context,
 	accountIds: string[],
-	youtube: IDataObject,
+	fields: { youtube: IDataObject; pinterest: IDataObject },
 	given: Choice[],
 	itemIndex: number,
 ): Promise<Choice[]> {
+	const bad = (message: string) => new NodeOperationError(ctx.getNode(), message, { itemIndex });
+	const used = NETWORK_FIELDS.filter(([network]) => Object.keys(fields[network]).length);
+	if (!used.length) return given;
+	if (!accountIds.length) throw bad(`The ${used[0][1]} fields need Accounts to be chosen.`);
 	const { accounts } = (await sentworthRequest(ctx, 'GET', '/v1/accounts')) as {
 		accounts: Array<{ id: string; network: string }>;
 	};
-	const channels = accounts.filter((a) => a.network === 'youtube' && accountIds.includes(a.id));
-	if (!channels.length)
-		throw new NodeOperationError(ctx.getNode(), 'The YouTube fields need a YouTube account in the post.', {
-			itemIndex,
-		});
 	const merged = new Map(given.map((c) => [c.account_id, c]));
-	for (const { id } of channels) {
-		const own = merged.get(id) ?? { account_id: id };
-		merged.set(id, { ...own, youtube: { ...youtube, ...(own.youtube ?? {}) } });
+	for (const [network, name] of used) {
+		const chosen = accounts.filter((a) => a.network === network && accountIds.includes(a.id));
+		if (!chosen.length) throw bad(`The ${name} fields need a ${name} account in the post.`);
+		if (fields[network].board && chosen.filter((a) => !merged.get(a.id)?.pinterest?.board).length > 1)
+			throw bad('A Pinterest board belongs to one account. Name each account’s board in Choices Per Account.');
+		for (const { id } of chosen) {
+			const own = merged.get(id) ?? { account_id: id };
+			merged.set(id, { ...own, [network]: { ...fields[network], ...(own[network] ?? {}) } });
+		}
 	}
 	return [...merged.values()];
 }
@@ -112,10 +123,11 @@ export async function buildHandIn(
 	if (fields.youtubeTitle) youtube.title = fields.youtubeTitle as string;
 	if (fields.youtubePrivacy) youtube.privacy = fields.youtubePrivacy as string;
 	if (fields.youtubeMadeForKids) youtube.made_for_kids = true;
-	if (Object.keys(youtube).length) {
-		if (!accountIds.length) throw bad('The YouTube fields need Accounts to be chosen.');
-		choices = await youtubeChoices(ctx, accountIds, youtube, choices, itemIndex);
-	}
+	const pinterest: IDataObject = {};
+	if (fields.pinterestBoard) pinterest.board = String(fields.pinterestBoard).trim();
+	if (fields.pinterestTitle) pinterest.title = fields.pinterestTitle as string;
+	if (fields.pinterestLink) pinterest.link = fields.pinterestLink as string;
+	choices = await networkChoices(ctx, accountIds, { youtube, pinterest }, choices, itemIndex);
 	if (choices.length) body.choices = choices;
 	return body;
 }

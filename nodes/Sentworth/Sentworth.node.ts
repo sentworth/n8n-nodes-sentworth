@@ -53,6 +53,25 @@ export class Sentworth implements INodeType {
 					value: a.id,
 				}));
 			},
+			async getPinterestBoards(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				const field = this.getCurrentNodeParameter('operation') === 'update' ? 'updateFields.accountIds' : 'accountIds';
+				const picked = this.getCurrentNodeParameter(field) ?? [];
+				const { accounts } = (await sentworthRequest(this, 'GET', '/v1/accounts')) as {
+					accounts: Array<{ id: string; name: string; network: string }>;
+				};
+				const all = accounts.filter((a) => a.network === 'pinterest');
+				const chosen = all.filter((a) => (picked as string[]).includes(a.id));
+				const shown = chosen.length ? chosen : all;
+				const lists = await Promise.all(
+					shown.map(async (a) => {
+						const { boards } = (await sentworthRequest(this, 'GET', `/v1/accounts/${a.id}/boards`)) as {
+							boards: Array<{ id: string; name: string }>;
+						};
+						return boards.map((b) => ({ name: shown.length > 1 ? `${b.name} (${a.name})` : b.name, value: b.id }));
+					}),
+				);
+				return lists.flat();
+			},
 		},
 	};
 

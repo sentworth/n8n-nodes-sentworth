@@ -17,7 +17,15 @@ const BASE = 'https://sentworth.com';
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
 const C = '33333333-3333-4333-8333-333333333333';
+const D = '55555555-5555-4555-8555-555555555555';
+const E = '66666666-6666-4666-8666-666666666666';
 const POST_ID = '44444444-4444-4444-8444-444444444444';
+
+const withPinterest = () => {
+	const data = fixture('accounts') as unknown as { accounts: Array<Record<string, unknown>> };
+	const pin = (id: string, name: string) => ({ ...data.accounts[0], id, network: 'pinterest', name });
+	return ok({ ...data, accounts: [...data.accounts, pin(D, 'studio'), pin(E, 'kitchen')] });
+};
 
 const run = async (options: Parameters<typeof makeContext>[0]) => {
 	const { ctx, calls } = makeContext(options);
@@ -51,6 +59,38 @@ describe('Account', () => {
 			{ name: '@studio (tiktok)', value: A },
 			{ name: 'studio (instagram)', value: B },
 			{ name: 'Studio Channel (youtube, needs reconnecting)', value: C },
+		]);
+	});
+
+	const boards = async (params: Record<string, unknown>) => {
+		const { ctx, calls } = makeContext({
+			params,
+			routes: {
+				[`GET ${BASE}/v1/accounts`]: withPinterest(),
+				[`GET ${BASE}/v1/accounts/${D}/boards`]: ok(fixture('boards')),
+				[`GET ${BASE}/v1/accounts/${E}/boards`]: ok({ boards: [{ id: '77', name: 'Soups' }] }),
+			},
+		});
+		const options = await new Sentworth().methods.loadOptions.getPinterestBoards.call(ctx as never);
+		return { options, calls };
+	};
+
+	it('ND-2: the board list is the picked Pinterest account’s, on Create and on Update', async () => {
+		const listed = [
+			{ name: 'Summer ideas', value: '1022106279577325415' },
+			{ name: 'Recipes', value: '1022106279577325416' },
+		];
+		const onCreate = await boards({ operation: 'create', accountIds: [A, D] });
+		expect(onCreate.options).toEqual(listed);
+		expect(onCreate.calls).toHaveLength(2);
+		expect((await boards({ operation: 'update', updateFields: { accountIds: [D] } })).options).toEqual(listed);
+	});
+
+	it('ND-2: with no Pinterest account picked, the board list names the account of each board', async () => {
+		expect((await boards({ operation: 'update', updateFields: {} })).options).toEqual([
+			{ name: 'Summer ideas (studio)', value: '1022106279577325415' },
+			{ name: 'Recipes (studio)', value: '1022106279577325416' },
+			{ name: 'Soups (kitchen)', value: '77' },
 		]);
 	});
 });
@@ -157,6 +197,66 @@ describe('Post', () => {
 		});
 	});
 
+	it('ND-2: Create adds the Pinterest board, title and link to the Pinterest account only', async () => {
+		const { calls } = await create(
+			{
+				accountIds: [A, C, D],
+				additionalFields: {
+					youtubeTitle: 'My Short',
+					pinterestBoard: '1022106279577325415',
+					pinterestTitle: 'Red door',
+					pinterestLink: 'https://example.com/door',
+				},
+			},
+			{ [`GET ${BASE}/v1/accounts`]: withPinterest() },
+		);
+		expect(calls).toHaveLength(2);
+		expect((calls[1].body as { choices: unknown }).choices).toEqual([
+			{ account_id: C, youtube: { title: 'My Short' } },
+			{
+				account_id: D,
+				pinterest: { board: '1022106279577325415', title: 'Red door', link: 'https://example.com/door' },
+			},
+		]);
+	});
+
+	it('ND-2: with no board named, none is sent, so Sentworth uses the default board', async () => {
+		const { calls } = await create(
+			{ accountIds: [D, E], additionalFields: { pinterestBoard: '', pinterestTitle: 'Red door' } },
+			{ [`GET ${BASE}/v1/accounts`]: withPinterest() },
+		);
+		expect(calls[1].body).toMatchObject({
+			choices: [
+				{ account_id: D, pinterest: { title: 'Red door' } },
+				{ account_id: E, pinterest: { title: 'Red door' } },
+			],
+		});
+		expect(JSON.stringify(calls[1].body)).not.toContain('board');
+	});
+
+	it('ND-2: one board for two Pinterest accounts is refused, unless the other has its own', async () => {
+		const two = (choices: unknown[]) =>
+			create(
+				{ accountIds: [D, E], additionalFields: { pinterestBoard: '11', choicesJson: JSON.stringify(choices) } },
+				{ [`GET ${BASE}/v1/accounts`]: withPinterest() },
+			);
+		await expect(two([])).rejects.toThrow('belongs to one account');
+		expect((await two([{ account_id: E, pinterest: { board: '77' } }])).calls[1].body).toMatchObject({
+			choices: [
+				{ account_id: E, pinterest: { board: '77' } },
+				{ account_id: D, pinterest: { board: '11' } },
+			],
+		});
+	});
+
+	it('ND-2: the Pinterest fields need a Pinterest account in the post', async () => {
+		const additionalFields = { pinterestTitle: 'Red door' };
+		await expect(create({ accountIds: [], additionalFields })).rejects.toThrow('The Pinterest fields need Accounts');
+		await expect(
+			create({ accountIds: [A], additionalFields }, { [`GET ${BASE}/v1/accounts`]: withPinterest() }),
+		).rejects.toThrow('need a Pinterest account');
+	});
+
 	it('ND-2: Create sends a thread, own texts and a repeat rule from JSON, and refuses bad JSON', async () => {
 		const { calls } = await create({
 			text: '',
@@ -251,6 +351,25 @@ describe('Post', () => {
 		});
 		expect(calls[0].body).toEqual({ text: 'New words', now: true });
 		expect(out[0].json.post).toMatchObject({ id: POST_ID });
+	});
+
+	it('ND-2: Update can change a pin’s link and nothing else of it', async () => {
+		const { calls } = await run({
+			params: {
+				resource: 'post',
+				operation: 'update',
+				postId: POST_ID,
+				updateFields: { accountIds: [D], pinterestLink: 'https://example.com/new' },
+			},
+			routes: {
+				[`GET ${BASE}/v1/accounts`]: withPinterest(),
+				[`PATCH ${BASE}/v1/posts/${POST_ID}`]: ok(fixture('saved')),
+			},
+		});
+		expect(calls[1].body).toEqual({
+			account_ids: [D],
+			choices: [{ account_id: D, pinterest: { link: 'https://example.com/new' } }],
+		});
 	});
 
 	it('ND-2: Update with nothing to change says so', async () => {

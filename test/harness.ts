@@ -39,6 +39,8 @@ export function makeContext(options: {
 		getNode: () => ({ name: 'Sentworth', type: 'n8n-nodes-sentworth.sentworth', typeVersion: 1, position: [0, 0], parameters: {}, id: 'x' }),
 		getNodeParameter: (name: string, _i: number, fallback?: unknown) =>
 			options.params && name in options.params ? options.params[name] : fallback,
+		getCurrentNodeParameter: (path: string) =>
+			path.split('.').reduce<unknown>((at, key) => (at as Record<string, unknown> | undefined)?.[key], options.params),
 		continueOnFail: () => options.continueOnFail ?? false,
 		helpers: {
 			httpRequestWithAuthentication: vi.fn(async (_credential: string, request: Call) => bodyOf(answer(request))),
